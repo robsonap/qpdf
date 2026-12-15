@@ -154,6 +154,15 @@ performed.
 .B --progress \-\- show progress when writing
 Indicate progress when writing files.
 .TP
+.B --sandbox \-\- restrict file access on Linux
+Before reading any input, ask the operating system to limit
+qpdf to the files named on the command line. qpdf can then
+read only its input files and system directories such as /usr
+and /etc, write only its output, and can't run other programs
+or make network connections. This limits the harm a malicious
+PDF file could do if it exploited a bug in qpdf. Linux only;
+uses Landlock.
+.TP
 .B --no-warn \-\- suppress printing of warning messages
 Suppress printing of warning messages. If warnings were
 encountered, qpdf still exits with exit status 3.

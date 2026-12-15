@@ -311,6 +311,9 @@ popHandler(); // key: noWarn
 pushKey("verbose");
 addBare([this]() { c_main->verbose(); });
 popHandler(); // key: verbose
+pushKey("sandbox");
+addBare([this]() { c_main->sandbox(); });
+popHandler(); // key: sandbox
 pushKey("testJsonSchema");
 addBare([this]() { c_main->testJsonSchema(); });
 popHandler(); // key: testJsonSchema

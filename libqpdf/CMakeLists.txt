@@ -68,6 +68,7 @@ set(libqpdf_SOURCES
   QPDFJob_argv.cc
   QPDFJob_config.cc
   QPDFJob_json.cc
+  QPDFJob_sandbox.cc
   QPDFLogger.cc
   QPDFMatrix.cc
   QPDFObject.cc
@@ -397,6 +398,7 @@ list(REMOVE_DUPLICATES dep_link_libraries)
 
 check_type_size(size_t SIZEOF_SIZE_T)
 check_include_file("inttypes.h" HAVE_INTTYPES_H)
+check_include_file("linux/landlock.h" HAVE_LINUX_LANDLOCK_H)
 check_symbol_exists(localtime_r "time.h" HAVE_LOCALTIME_R)
 check_symbol_exists(random "stdlib.h" HAVE_RANDOM)
 

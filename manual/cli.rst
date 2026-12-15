@@ -448,6 +448,53 @@ Related Options
    progress indicators are seen if complicated transformations are
    being applied before the write process begins.
 
+.. qpdf:option:: --sandbox
+
+   .. help: restrict file access on Linux
+
+      Before reading any input, ask the operating system to limit
+      qpdf to the files named on the command line. qpdf can then
+      read only its input files and system directories such as /usr
+      and /etc, write only its output, and can't run other programs
+      or make network connections. This limits the harm a malicious
+      PDF file could do if it exploited a bug in qpdf. Linux only;
+      uses Landlock.
+
+   Before reading any input, ask the operating system to limit
+   :command:`qpdf` to the files it needs for this job. Once the
+   sandbox is in place, :command:`qpdf` can read only its input files
+   (including files given with :qpdf:ref:`--pages`,
+   :qpdf:ref:`--overlay`, :qpdf:ref:`--underlay`,
+   :qpdf:ref:`--copy-encryption`, :qpdf:ref:`--add-attachment`,
+   :qpdf:ref:`--copy-attachments-from` and
+   :qpdf:ref:`--update-from-json`) and files beneath system
+   directories such as :file:`/usr` and :file:`/etc`, where shared
+   libraries and their configuration live. It can write only to its
+   output file, and it can't run other programs. On Linux 6.7 or later
+   it also can't make TCP connections, and on Linux 6.12 or later it
+   can't send signals to other processes. This limits what a malicious PDF
+   file could do if it exploited a bug in :command:`qpdf`: it could
+   not, for example, read your private files or change your shell
+   startup files. Files that are named inside an input file rather
+   than on the command line, such as stream data files named by
+   ``"datafile"`` keys in :qpdf:ref:`--json-input`, can't be read.
+
+   The output file is created, if it doesn't already exist, before
+   the input is read, so that the sandbox can allow writing to that
+   one file. Where :command:`qpdf` chooses output file names as it
+   runs, which is the case with :qpdf:ref:`--split-pages`,
+   :qpdf:ref:`--replace-input` and ``--json-stream-data=file``, files
+   can be created and written anywhere beneath the directory that
+   will hold them, and with :qpdf:ref:`--replace-input`, removed
+   there too.
+
+   This option uses Landlock and is available only on Linux 5.13 or
+   later. If the sandbox can't be set up, :command:`qpdf` exits with
+   an error. When :command:`qpdf` is used as a library, the
+   restriction applies to the calling thread and to any threads and
+   processes it creates later, and can't be undone, so this option is
+   intended for the :command:`qpdf` command.
+
 .. qpdf:option:: --no-warn
 
    .. help: suppress printing of warning messages

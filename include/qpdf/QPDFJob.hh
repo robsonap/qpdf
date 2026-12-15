@@ -449,6 +449,9 @@ class QPDFJob
     void parseRotationParameter(std::string const&);
     std::vector<int> parseNumrange(char const* range, int max);
 
+    // Restrict this process to the files the job needs (--sandbox).
+    void applySandbox();
+
     // Basic file processing
     void processFile(
         std::unique_ptr<QPDF>&,

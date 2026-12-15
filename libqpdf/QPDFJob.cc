@@ -404,6 +404,9 @@ std::unique_ptr<QPDF>
 QPDFJob::createQPDF()
 {
     checkConfiguration();
+    if (m->sandbox) {
+        applySandbox();
+    }
     std::unique_ptr<QPDF> pdf_sp;
     try {
         processFile(pdf_sp, m->infile_nm(), m->password.data(), true, true);

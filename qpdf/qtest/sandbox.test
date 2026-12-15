@@ -1,0 +1,101 @@
+#!/usr/bin/env perl
+require 5.008;
+use warnings;
+use strict;
+
+unshift(@INC, '.');
+require qpdf_test_helpers;
+
+chdir("qpdf") or die "chdir testdir failed: $!\n";
+
+require TestDriver;
+
+cleanup();
+
+my $td = new TestDriver('sandbox');
+
+# --sandbox needs Linux with Landlock enabled.
+my $probe = `qpdf --sandbox --show-npages minimal.pdf 2>&1`;
+if ($probe ne "1\n")
+{
+    $td->emphasize("--sandbox is not available here; skipping");
+    $td->runtest("skipping sandbox tests",
+                 {$td->STRING => "skip\n"},
+                 {$td->STRING => "skip\n"});
+    $td->report(1);
+    exit(0);
+}
+
+my $n_tests = 0;
+
+# Each job gives the same output with and without --sandbox.
+open(F, ">auto-txt") or die;
+print F "attached text\n";
+close(F);
+my @jobs = (
+    ["pages", "--empty --pages minimal.pdf 11-pages.pdf 1-3 --"],
+    ["overlay", "11-pages.pdf --overlay minimal.pdf --"],
+    ["add attachment", "minimal.pdf --add-attachment auto-txt" .
+     " --creationdate=D:20260101000000Z --moddate=D:20260101000000Z --"],
+    );
+foreach my $d (@jobs)
+{
+    my ($what, $args) = @$d;
+    system("qpdf --static-id $args b.pdf") == 0 or die;
+    $td->runtest("$what with --sandbox",
+                 {$td->COMMAND => "qpdf --sandbox --static-id $args a.pdf"},
+                 {$td->STRING => "", $td->EXIT_STATUS => 0});
+    $td->runtest("check output ($what)",
+                 {$td->FILE => "a.pdf"},
+                 {$td->FILE => "b.pdf"});
+    $n_tests += 2;
+}
+
+# Output file names that qpdf chooses as it runs.
+mkdir("split-out-sandbox") or die;
+$td->runtest("split pages with --sandbox",
+             {$td->COMMAND => "qpdf --sandbox --static-id --split-pages=4" .
+                  " 11-pages.pdf split-out-sandbox/out.pdf"},
+             {$td->STRING => "", $td->EXIT_STATUS => 0});
+mkdir("split-out-plain") or die;
+system("qpdf --static-id --split-pages=4" .
+       " 11-pages.pdf split-out-plain/out.pdf") == 0 or die;
+$td->runtest("check output (split pages)",
+             {$td->FILE => "split-out-sandbox/out-09-11.pdf"},
+             {$td->FILE => "split-out-plain/out-09-11.pdf"});
+$n_tests += 2;
+
+system("cp minimal.pdf auto-replace.pdf") == 0 or die;
+system("qpdf --static-id minimal.pdf b.pdf") == 0 or die;
+$td->runtest("replace input with --sandbox",
+             {$td->COMMAND =>
+                  "qpdf --sandbox --static-id --replace-input auto-replace.pdf"},
+             {$td->STRING => "", $td->EXIT_STATUS => 0});
+$td->runtest("check output (replace input)",
+             {$td->FILE => "auto-replace.pdf"},
+             {$td->FILE => "b.pdf"});
+$n_tests += 2;
+
+mkdir("split-out-json") or die;
+system("qpdf --json-output --json-stream-data=file" .
+       " --json-stream-prefix=split-out-json/data minimal.pdf b.json") == 0 or die;
+system("rm split-out-json/*") == 0 or die;
+$td->runtest("json stream data files with --sandbox",
+             {$td->COMMAND => "qpdf --sandbox --json-output --json-stream-data=file" .
+                  " --json-stream-prefix=split-out-json/data minimal.pdf a.json"},
+             {$td->STRING => "", $td->EXIT_STATUS => 0});
+$td->runtest("check output (json)",
+             {$td->FILE => "a.json"},
+             {$td->FILE => "b.json"});
+$n_tests += 2;
+
+# Files named inside an input file, rather than on the command line, can't be read.
+$td->runtest("json input with --sandbox can't read data files",
+             {$td->COMMAND => "qpdf --sandbox --json-input a.json a.pdf"},
+             {$td->REGEXP => "split-out-json/data-\\d+: Permission denied\n",
+                  $td->EXIT_STATUS => 2},
+             $td->NORMALIZE_NEWLINES);
+$n_tests += 1;
+
+cleanup();
+$td->report($n_tests);

@@ -13,6 +13,7 @@
 
 /* headers files */
 #cmakedefine HAVE_INTTYPES_H 1
+#cmakedefine HAVE_LINUX_LANDLOCK_H 1
 #cmakedefine HAVE_STDINT_H 1
 
 /* OS functions and symbols */

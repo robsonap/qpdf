@@ -158,6 +158,7 @@ options:
       - report-memory-usage
       - requires-password
       - remove-restrictions
+      - sandbox
       - set-page-labels
       - show-encryption
       - show-encryption-key
@@ -455,6 +456,7 @@ json:
   keep-files-open-threshold:
   no-warn:
   verbose:
+  sandbox:
   test-json-schema:
   ignore-xref-streams:
   password-is-hex-key:

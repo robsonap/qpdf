@@ -40,6 +40,7 @@ QPDF_DLL Config* removeStructure();
 QPDF_DLL Config* reportMemoryUsage();
 QPDF_DLL Config* requiresPassword();
 QPDF_DLL Config* removeRestrictions();
+QPDF_DLL Config* sandbox();
 QPDF_DLL Config* showEncryption();
 QPDF_DLL Config* showEncryptionKey();
 QPDF_DLL Config* showLinearization();

@@ -572,6 +572,13 @@ QPDFJob::Config::removeAcroform()
 }
 
 QPDFJob::Config*
+QPDFJob::Config::sandbox()
+{
+    o.m->sandbox = true;
+    return this;
+}
+
+QPDFJob::Config*
 QPDFJob::Config::removeInfo()
 {
     o.m->remove_info = true;

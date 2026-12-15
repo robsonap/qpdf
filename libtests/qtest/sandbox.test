@@ -1,0 +1,26 @@
+#!/usr/bin/env perl
+require 5.008;
+use warnings;
+use strict;
+
+chdir("sandbox") or die "chdir testdir failed: $!\n";
+
+require TestDriver;
+
+my $td = new TestDriver('sandbox');
+
+unlink("a.pdf", "b.pdf");
+$td->runtest("sandbox restricts file access",
+             {$td->COMMAND => "sandbox"},
+             {$td->REGEXP => "^(sandbox: skipped: .*|" .
+                  "read input: allowed\n" .
+                  "read other file: denied\n" .
+                  "write other file: denied\n" .
+                  "create file next to output: denied\n" .
+                  "run program: denied\n" .
+                  "read output: allowed\n" .
+                  "sandbox: end of tests)\n\$",
+              $td->EXIT_STATUS => 0},
+             $td->NORMALIZE_NEWLINES);
+unlink("a.pdf", "b.pdf");
+$td->report(1);

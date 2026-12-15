@@ -267,6 +267,7 @@ class QPDFJob::Members
     bool json_output{false};
     std::string update_from_json;
     bool report_mem_usage{false};
+    bool sandbox{false};
     std::vector<PageLabelSpec> page_label_specs;
 };
 

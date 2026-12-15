@@ -36,6 +36,7 @@ set(TEST_PROGRAMS
   random
   rc4
   runlength
+  sandbox
   sha2
   sparse_array
   util)
